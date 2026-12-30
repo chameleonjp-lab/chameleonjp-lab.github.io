@@ -1,4 +1,4 @@
-// Fixed same-origin destinations only. Do not forward arbitrary query data.
+// Fixed canonical destinations only. Do not forward arbitrary query data.
 (() => {
   const destinations = new Map([
     ['/', '/chameleonjp_lab/'],
@@ -7,8 +7,8 @@
     ['/Medjedshin_ha_mamotteru/index.html', '/medjedshin_ha_mamotteru/'],
   ]);
   const path = destinations.get(location.pathname);
-  if (!path || document.querySelector('main a')?.getAttribute('href') !== path) return;
-  const url = new URL(path, location.origin);
+  if (!path || document.querySelector('main a')?.getAttribute('href') !== 'https://chameleonjp.com' + path) return;
+  const url = new URL(path, 'https://chameleonjp.com');
   const lang = new URLSearchParams(location.search).get('lang');
   if (/^(ja|en|es|pt-BR|zh-Hans|fr|de|ko|ru|it|zh-Hant|id|tr|vi|th)$/.test(lang ?? '')) {
     url.searchParams.set('lang', lang);
