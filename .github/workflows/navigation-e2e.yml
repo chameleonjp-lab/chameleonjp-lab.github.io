@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ['checks/chinchiro.cjs', 'checks/navigation.cjs', '.github/workflows/navigation-e2e.yml']
+    paths: ['checks/chinchiro.cjs', 'checks/boards.cjs', 'checks/targets.json', 'checks/navigation.cjs', '.github/workflows/navigation-e2e.yml']
 permissions:
   contents: read
 jobs:
@@ -22,3 +22,5 @@ jobs:
       - run: NODE_PATH="$RUNNER_TEMP/check/node_modules" node checks/chinchiro.cjs
       - if: always()
         run: NODE_PATH="$RUNNER_TEMP/check/node_modules" node checks/navigation.cjs
+      - if: always()
+        run: node checks/boards.cjs
