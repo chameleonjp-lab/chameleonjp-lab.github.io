@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Oh My God</title>
+<link rel="canonical" href="https://chameleonjp.com/ohmygod/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Oh My God">
+<meta property="og:url" content="https://chameleonjp.com/ohmygod/">
+<meta property="og:image" content="https://chameleonjp.com/ohmygod/assets/scenes/start-0.webp">
+<script>
+(() => {
+  const next = new URL('https://chameleonjp.com/ohmygod/');
+  const lang = new URLSearchParams(location.search).get('lang');
+  if (/^(ja|en|es|pt-BR|zh-Hans|fr|de|ko|ru|it|zh-Hant|id|tr|vi|th)$/.test(lang ?? '')) {
+    next.searchParams.set('lang', lang);
+  }
+  if (location.origin === 'https://chameleonjp-lab.github.io') location.replace(next.href);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://chameleonjp.com/ohmygod/"></noscript>
+</head>
+<body>
+<main><a href="https://chameleonjp.com/ohmygod/">Oh My Godを開く / Open</a></main>
+</body>
+</html>
