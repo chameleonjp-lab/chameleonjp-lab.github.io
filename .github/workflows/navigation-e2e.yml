@@ -1,0 +1,24 @@
+name: Check legacy navigation in Chrome
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['checks/chinchiro.cjs', 'checks/navigation.cjs', '.github/workflows/navigation-e2e.yml']
+permissions:
+  contents: read
+jobs:
+  redirects:
+    if: github.repository == 'chameleonjp-lab/chameleonjp-lab.github.io' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.62.1
+      - run: NODE_PATH="$RUNNER_TEMP/check/node_modules" node checks/chinchiro.cjs
+      - if: always()
+        run: NODE_PATH="$RUNNER_TEMP/check/node_modules" node checks/navigation.cjs
