@@ -84,14 +84,17 @@ def get(host, name):
     for attempt in range(2):
         conn = http.client.HTTPSConnection(host, timeout=10, context=context)
         try:
-            conn.request('GET','/'+name+'/',headers={'User-Agent':'ChameleonJP-Lab-EntryCheck/1.0','Accept':'text/html','Cache-Control':'no-cache'})
+            conn.request('GET','/'+name+'/?lang=ja',headers={'User-Agent':'ChameleonJP-Lab-EntryCheck/1.0','Accept':'text/html','Cache-Control':'no-cache'})
             response = conn.getresponse()
             status = response.status
             if status in (500,502,503,504) and not attempt: time.sleep(1); continue
             if 300 <= status < 400:
                 dest = response.getheader('Location') or ''
                 return dict(status=status,redirect='http',dest=short_url(dest),destination_matches=dest=='https://'+NEW+'/'+name+'/')
-            if status != 200: return dict(status=status)
+            if status != 200:
+                page = Page()
+                page.feed(response.read(65536).decode('utf-8-sig','replace'))
+                return dict(status=status, title=page.title[:120], age=response.getheader('Age'), cache=response.getheader('X-Cache'))
             if response.getheader('Content-Type','').split(';')[0].lower() != 'text/html':
                 return dict(status=status, error='unexpected-type')
             raw = response.read(4194305)
