@@ -46,6 +46,13 @@ async function get(path) {
     assert.ok(ranking.stats[g.game_slug],g.game_slug);
   }
   console.log('Catalog',catalog.size,'routes',new Set(catalog.values()).size,'ranking entries',expected.length,'statistics snapshot',stats.generated_at);
+  // The Lab also ships newer counts-only titles outside the frozen catalog.
+  const ids = Object.keys(stats.stats);
+  for (const id of countsOnly) {
+    assert.ok(Number.isSafeInteger(stats.stats[id]?.total_play_count),id);
+  }
+  assert.deepEqual(ids.sort(),[...expected,...countsOnly].sort());
+  console.log('Verified statistics',ids.length,'including',countsOnly.size,'counts-only games');
   const work=expected.filter(x=>!independent.has(x));
   const total=work.length;
   await Promise.all(Array.from({length:3},async()=>{
