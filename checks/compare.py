@@ -80,21 +80,18 @@ def parse(body, host, name):
     return item
 
 context = ssl.create_default_context()
-def get(host, name):
+def get(host, name, with_lang=False):
     for attempt in range(2):
         conn = http.client.HTTPSConnection(host, timeout=10, context=context)
         try:
-            conn.request('GET','/'+name+'/?lang=ja',headers={'User-Agent':'ChameleonJP-Lab-EntryCheck/1.0','Accept':'text/html','Cache-Control':'no-cache'})
+            conn.request('GET','/'+name+'/'+('?lang=ja' if with_lang else ''),headers={'User-Agent':'ChameleonJP-Lab-EntryCheck/1.0','Accept':'text/html','Cache-Control':'no-cache'})
             response = conn.getresponse()
             status = response.status
             if status in (500,502,503,504) and not attempt: time.sleep(1); continue
             if 300 <= status < 400:
                 dest = response.getheader('Location') or ''
                 return dict(status=status,redirect='http',dest=short_url(dest),destination_matches=dest=='https://'+NEW+'/'+name+'/')
-            if status != 200:
-                page = Page()
-                page.feed(response.read(65536).decode('utf-8-sig','replace'))
-                return dict(status=status, title=page.title[:120], age=response.getheader('Age'), cache=response.getheader('X-Cache'))
+            if status != 200: return dict(status=status)
             if response.getheader('Content-Type','').split(';')[0].lower() != 'text/html':
                 return dict(status=status, error='unexpected-type')
             raw = response.read(4194305)
@@ -117,7 +114,7 @@ def inspect(name):
         if old.get('lang')!=new.get('lang'): notes.append('languages')
     for key in ['canonical','og','image','dest']:
         if new.get(key,'').startswith(OLD+'/'): notes.append('old-host-in-'+key)
-    return dict(name=name,old=old,new=new,notes=notes)
+    return dict(name=name,old=old,new=new,notes=notes,lang_request=get(OLD,name,True))
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
     for row in pool.map(inspect,games):
