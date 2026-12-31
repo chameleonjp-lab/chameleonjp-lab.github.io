@@ -1,0 +1,21 @@
+name: Compare public game entry pages
+on:
+  pull_request:
+    branches: [main]
+    paths: ['checks/targets.json']
+permissions:
+  contents: read
+concurrency:
+  group: entry-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  public-links:
+    if: github.repository == 'chameleonjp-lab/chameleonjp-lab.github.io' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read only the public HTML from the two fixed hosts
+        run: python3 -I checks/compare.py
